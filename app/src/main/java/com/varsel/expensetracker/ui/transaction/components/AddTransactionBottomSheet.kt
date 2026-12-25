@@ -85,10 +85,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.varsel.expensetracker.category.CategoryIconCatalog
 import com.varsel.expensetracker.data.local.entity.CategoryEntity
 import com.varsel.expensetracker.domain.model.TransactionType
 import com.varsel.expensetracker.ui.components.BankLogoBadge
+import com.varsel.expensetracker.ui.components.CategoryIconGlyph
 import com.varsel.expensetracker.ui.design.CategoryPalette
 import com.varsel.expensetracker.ui.theme.isDark
 import com.varsel.expensetracker.ui.transaction.model.AccountOption
@@ -690,9 +690,11 @@ fun AddTransactionBottomSheet(
                 // 5. Category Section (Pushed down after Description as requested!)
                 if (currentMode != ManualEntryMode.TRANSFER) {
                     val selectedCatColor = resolveCategoryColorByName(selectedCategory, categories)
-                    val selectedIcon = CategoryIconCatalog.iconFor(
-                        categories.firstOrNull { it.name.equals(selectedCategory, ignoreCase = true) }?.iconName ?: selectedCategory
-                    )
+                    val selectedCategoryIconKey = categories
+                        .firstOrNull { it.name.equals(selectedCategory, ignoreCase = true) }
+                        ?.iconName
+                        ?.ifBlank { selectedCategory }
+                        ?: selectedCategory
 
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(
@@ -762,11 +764,11 @@ fun AddTransactionBottomSheet(
                                         modifier = Modifier.size(38.dp)
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                imageVector = selectedIcon,
+                                            CategoryIconGlyph(
+                                                categoryOrIconKey = selectedCategoryIconKey,
                                                 contentDescription = null,
                                                 tint = selectedCatColor,
-                                                modifier = Modifier.size(20.dp)
+                                                iconSize = 20.dp
                                             )
                                         }
                                     }
@@ -835,7 +837,7 @@ fun AddTransactionBottomSheet(
                                     filteredCategories.forEach { category ->
                                         val isSelected = category.name.equals(selectedCategory, ignoreCase = true)
                                         val catColor = resolveCategoryColor(category)
-                                        val catIcon = CategoryIconCatalog.iconFor(category.iconName)
+                                        val catIconKey = category.iconName.ifBlank { category.name }
 
                                         Surface(
                                             onClick = {
@@ -858,11 +860,11 @@ fun AddTransactionBottomSheet(
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
-                                                Icon(
-                                                    imageVector = catIcon,
+                                                CategoryIconGlyph(
+                                                    categoryOrIconKey = catIconKey,
                                                     contentDescription = null,
                                                     tint = catColor,
-                                                    modifier = Modifier.size(15.dp)
+                                                    iconSize = 15.dp
                                                 )
                                                 Text(
                                                     text = category.name,

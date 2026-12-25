@@ -54,7 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.varsel.expensetracker.category.CategoryIconCatalog
+import com.varsel.expensetracker.ui.components.CategoryIconGlyph
 import com.varsel.expensetracker.ui.design.AppColors
 import com.varsel.expensetracker.ui.design.CategoryPalette
 import com.varsel.expensetracker.ui.reports.CategoryDrillDownItem
@@ -92,10 +92,6 @@ fun CategoryDrillDownBottomSheet(
 
     val categoryColor = remember(state.categoryName) {
         CategoryPalette.colorFor(state.categoryName)
-    }
-
-    val categoryIcon = remember(state.categoryName) {
-        CategoryIconCatalog.iconFor(state.categoryName)
     }
 
     ModalBottomSheet(
@@ -157,11 +153,11 @@ fun CategoryDrillDownBottomSheet(
                         modifier = Modifier.size(46.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = categoryIcon,
+                            CategoryIconGlyph(
+                                categoryOrIconKey = state.categoryName,
                                 contentDescription = state.categoryName,
                                 tint = categoryColor,
-                                modifier = Modifier.size(24.dp)
+                                iconSize = 24.dp
                             )
                         }
                     }
