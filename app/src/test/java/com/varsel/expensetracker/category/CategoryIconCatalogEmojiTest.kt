@@ -4,7 +4,6 @@ import com.varsel.expensetracker.data.local.entity.CategoryEntity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -77,20 +76,5 @@ class CategoryIconCatalogEmojiTest {
         assertNull(CategoryIconCatalog.extractSingleEmoji("!?@#"))
         assertNull(CategoryIconCatalog.extractSingleEmoji(""))
         assertNull(CategoryIconCatalog.extractSingleEmoji("   "))
-    }
-
-    @Test
-    fun `availableEmojis has unique glyphs and non blank metadata`() {
-        val emojis = CategoryIconCatalog.availableEmojis
-        assertTrue(emojis.isNotEmpty())
-
-        val seen = mutableSetOf<String>()
-        emojis.forEach { option ->
-            assertTrue("Duplicate emoji: ${option.emoji}", seen.add(option.emoji))
-            assertTrue("Blank label for ${option.emoji}", option.label.isNotBlank())
-            assertTrue("Blank group for ${option.emoji}", option.group.isNotBlank())
-            assertEquals("emoji:${option.emoji}", option.key)
-            assertNotNull(CategoryIconCatalog.emojiFor(option.key))
-        }
     }
 }

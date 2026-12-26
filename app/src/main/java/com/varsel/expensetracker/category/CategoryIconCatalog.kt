@@ -75,14 +75,6 @@ data class IconOption(
     val icon: ImageVector
 )
 
-data class EmojiOption(
-    val emoji: String,
-    val label: String,
-    val group: String
-) {
-    val key: String get() = "${CategoryIconCatalog.EMOJI_PREFIX}$emoji"
-}
-
 object CategoryIconCatalog {
 
     const val EMOJI_PREFIX = "emoji:"
@@ -184,92 +176,6 @@ object CategoryIconCatalog {
         IconOption("ic_books", "Books & Reading", Icons.Filled.MenuBook),
         // Fallback
         IconOption("ic_help", "Other", Icons.Filled.Label)
-    )
-
-    val availableEmojis: List<EmojiOption> = listOf(
-        // Food & Drink
-        EmojiOption("🍽️", "Dining", "Food & Drink"),
-        EmojiOption("🍕", "Pizza", "Food & Drink"),
-        EmojiOption("🍔", "Fast Food", "Food & Drink"),
-        EmojiOption("🍜", "Noodles", "Food & Drink"),
-        EmojiOption("🍛", "Curry & Meals", "Food & Drink"),
-        EmojiOption("🥗", "Healthy Food", "Food & Drink"),
-        EmojiOption("☕", "Coffee & Tea", "Food & Drink"),
-        EmojiOption("🧁", "Bakery", "Food & Drink"),
-        EmojiOption("🛒", "Groceries", "Food & Drink"),
-        EmojiOption("🥦", "Vegetables", "Food & Drink"),
-        EmojiOption("🍎", "Fruits", "Food & Drink"),
-        EmojiOption("🍻", "Drinks", "Food & Drink"),
-        // Home & Bills
-        EmojiOption("🏠", "Home & Rent", "Home & Bills"),
-        EmojiOption("⚡", "Electricity", "Home & Bills"),
-        EmojiOption("💧", "Water Bill", "Home & Bills"),
-        EmojiOption("🔥", "Cooking Gas", "Home & Bills"),
-        EmojiOption("📶", "Internet", "Home & Bills"),
-        EmojiOption("📱", "Mobile Recharge", "Home & Bills"),
-        EmojiOption("🧾", "Bills", "Home & Bills"),
-        EmojiOption("🛋️", "Furniture", "Home & Bills"),
-        EmojiOption("🔧", "Repairs", "Home & Bills"),
-        EmojiOption("🧹", "Cleaning", "Home & Bills"),
-        EmojiOption("🧺", "Laundry", "Home & Bills"),
-        EmojiOption("🔑", "Security / Keys", "Home & Bills"),
-        // Travel & Transit
-        EmojiOption("✈️", "Flights", "Travel & Transit"),
-        EmojiOption("🚆", "Train", "Travel & Transit"),
-        EmojiOption("🚇", "Metro", "Travel & Transit"),
-        EmojiOption("🚌", "Bus", "Travel & Transit"),
-        EmojiOption("🚕", "Cab & Auto", "Travel & Transit"),
-        EmojiOption("🚗", "Car", "Travel & Transit"),
-        EmojiOption("🏍️", "Bike", "Travel & Transit"),
-        EmojiOption("⛽", "Fuel", "Travel & Transit"),
-        EmojiOption("🅿️", "Parking & Tolls", "Travel & Transit"),
-        EmojiOption("🏨", "Hotel & Stay", "Travel & Transit"),
-        EmojiOption("🧳", "Trip & Vacation", "Travel & Transit"),
-        EmojiOption("🗺️", "Navigation", "Travel & Transit"),
-        // Shopping & Fun
-        EmojiOption("🛍️", "Shopping", "Shopping & Fun"),
-        EmojiOption("👕", "Clothing", "Shopping & Fun"),
-        EmojiOption("👟", "Footwear", "Shopping & Fun"),
-        EmojiOption("💄", "Beauty & Salon", "Shopping & Fun"),
-        EmojiOption("📦", "Delivery", "Shopping & Fun"),
-        EmojiOption("🎬", "Movies", "Shopping & Fun"),
-        EmojiOption("📺", "OTT & Streaming", "Shopping & Fun"),
-        EmojiOption("🎮", "Gaming", "Shopping & Fun"),
-        EmojiOption("🎵", "Music", "Shopping & Fun"),
-        EmojiOption("📷", "Photography", "Shopping & Fun"),
-        EmojiOption("💻", "Electronics", "Shopping & Fun"),
-        EmojiOption("🎉", "Celebration", "Shopping & Fun"),
-        // Health & Wellness
-        EmojiOption("🏥", "Hospital", "Health & Wellness"),
-        EmojiOption("💊", "Medicine", "Health & Wellness"),
-        EmojiOption("🩺", "Doctor", "Health & Wellness"),
-        EmojiOption("🏋️", "Gym & Fitness", "Health & Wellness"),
-        EmojiOption("🧘", "Yoga & Wellness", "Health & Wellness"),
-        EmojiOption("⚽", "Sports", "Health & Wellness"),
-        EmojiOption("💇", "Grooming", "Health & Wellness"),
-        EmojiOption("🦷", "Dental", "Health & Wellness"),
-        // Money & Finance
-        EmojiOption("💰", "Salary", "Money & Finance"),
-        EmojiOption("📈", "Investments", "Money & Finance"),
-        EmojiOption("🏦", "Bank & EMI", "Money & Finance"),
-        EmojiOption("💳", "Credit Card", "Money & Finance"),
-        EmojiOption("💵", "Cash", "Money & Finance"),
-        EmojiOption("🐷", "Savings", "Money & Finance"),
-        EmojiOption("🛡️", "Insurance", "Money & Finance"),
-        EmojiOption("⚖️", "Taxes & Fees", "Money & Finance"),
-        EmojiOption("🔄", "Transfer / Refund", "Money & Finance"),
-        EmojiOption("💼", "Freelance / Work", "Money & Finance"),
-        EmojiOption("🎁", "Gifts & Bonus", "Money & Finance"),
-        EmojiOption("🤝", "Charity / Help", "Money & Finance"),
-        // Life & Misc
-        EmojiOption("🎓", "Education", "Life & Misc"),
-        EmojiOption("📚", "Books", "Life & Misc"),
-        EmojiOption("👶", "Kids & Family", "Life & Misc"),
-        EmojiOption("🐾", "Pets", "Life & Misc"),
-        EmojiOption("🙏", "Festival / Pooja", "Life & Misc"),
-        EmojiOption("🌿", "Garden & Plants", "Life & Misc"),
-        EmojiOption("🎯", "Goals", "Life & Misc"),
-        EmojiOption("🏷️", "Other", "Life & Misc")
     )
 
     val availableColorHexes: List<String> = listOf(

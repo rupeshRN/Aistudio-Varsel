@@ -28,10 +28,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -1237,13 +1235,7 @@ private fun AddEditCategoryDialog(
                     val selectedIconOption = CategoryIconCatalog.availableIcons.firstOrNull {
                         it.key.equals(selectedIconKey, ignoreCase = true)
                     }
-                    val selectedEmojiLabel = remember(selectedEmoji) {
-                        if (selectedEmoji == null) null
-                        else CategoryIconCatalog.availableEmojis.firstOrNull { it.emoji == selectedEmoji }?.label ?: "Custom Emoji"
-                    }
-                    val groupedEmojis = remember {
-                        CategoryIconCatalog.availableEmojis.groupBy { it.group }
-                    }
+                    val selectedEmojiLabel = if (selectedEmoji != null) "Emoji" else null
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1377,115 +1369,52 @@ private fun AddEditCategoryDialog(
                                 }
                             }
                         } else {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                OutlinedTextField(
-                                    value = customEmojiText,
-                                    onValueChange = { rawInput ->
-                                        if (rawInput.isBlank()) {
-                                            customEmojiText = ""
-                                            customEmojiError = null
-                                            return@OutlinedTextField
-                                        }
-                                        val extracted = CategoryIconCatalog.extractSingleEmoji(rawInput)
-                                        if (extracted != null) {
-                                            customEmojiText = extracted
-                                            selectedIconKey = CategoryIconCatalog.encodeEmoji(extracted)
-                                            customEmojiError = null
-                                        } else {
-                                            customEmojiError = "Enter a single emoji from your keyboard"
-                                        }
-                                    },
-                                    label = { Text("Custom Emoji") },
-                                    placeholder = { Text("Tap emoji key on keyboard") },
-                                    singleLine = true,
-                                    isError = customEmojiError != null,
-                                    supportingText = {
-                                        Text(
-                                            text = customEmojiError ?: "Type or paste any emoji to use it for this category"
-                                        )
-                                    },
-                                    trailingIcon = if (customEmojiText.isNotEmpty()) {
-                                        {
-                                            IconButton(
-                                                onClick = {
-                                                    customEmojiText = ""
-                                                    customEmojiError = null
-                                                },
-                                                modifier = Modifier.testTag("clear_custom_emoji_button")
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.Clear,
-                                                    contentDescription = "Clear custom emoji"
-                                                )
-                                            }
-                                        }
-                                    } else null,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .testTag("custom_emoji_input")
-                                )
-
-                                LazyVerticalGrid(
-                                    columns = GridCells.Fixed(5),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(210.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    groupedEmojis.forEach { (groupName, groupItems) ->
-                                        item(
-                                            key = "group_$groupName",
-                                            span = { GridItemSpan(maxLineSpan) }
+                            OutlinedTextField(
+                                value = customEmojiText,
+                                onValueChange = { rawInput ->
+                                    if (rawInput.isBlank()) {
+                                        customEmojiText = ""
+                                        customEmojiError = null
+                                        return@OutlinedTextField
+                                    }
+                                    val extracted = CategoryIconCatalog.extractSingleEmoji(rawInput)
+                                    if (extracted != null) {
+                                        customEmojiText = extracted
+                                        selectedIconKey = CategoryIconCatalog.encodeEmoji(extracted)
+                                        customEmojiError = null
+                                    } else {
+                                        customEmojiError = "Enter a single emoji from your keyboard"
+                                    }
+                                },
+                                label = { Text("Emoji") },
+                                placeholder = { Text("Tap to pick from keyboard") },
+                                singleLine = true,
+                                isError = customEmojiError != null,
+                                supportingText = {
+                                    Text(
+                                        text = customEmojiError ?: "Use the emoji key on your keyboard or paste any emoji"
+                                    )
+                                },
+                                trailingIcon = if (customEmojiText.isNotEmpty()) {
+                                    {
+                                        IconButton(
+                                            onClick = {
+                                                customEmojiText = ""
+                                                customEmojiError = null
+                                            },
+                                            modifier = Modifier.testTag("clear_custom_emoji_button")
                                         ) {
-                                            Text(
-                                                text = groupName,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.padding(top = 6.dp, bottom = 2.dp, start = 2.dp)
+                                            Icon(
+                                                imageVector = Icons.Default.Clear,
+                                                contentDescription = "Clear custom emoji"
                                             )
                                         }
-                                        itemsIndexed(
-                                            items = groupItems,
-                                            key = { idx, opt -> "${groupName}_${idx}_${opt.emoji}" }
-                                        ) { idx, emojiOption ->
-                                            val isSelected = selectedEmoji == emojiOption.emoji
-                                            Box(
-                                                modifier = Modifier
-                                                    .minimumInteractiveComponentSize()
-                                                    .size(48.dp)
-                                                    .clip(RoundedCornerShape(12.dp))
-                                                    .background(
-                                                        if (isSelected) effectivePreviewColor.copy(alpha = 0.2f)
-                                                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                                                    )
-                                                    .border(
-                                                        width = if (isSelected) 2.dp else 0.dp,
-                                                        color = if (isSelected) effectivePreviewColor else Color.Transparent,
-                                                        shape = RoundedCornerShape(12.dp)
-                                                    )
-                                                    .clickable {
-                                                        selectedIconKey = emojiOption.key
-                                                        customEmojiText = emojiOption.emoji
-                                                        customEmojiError = null
-                                                    }
-                                                    .testTag("emoji_option_${groupName.lowercase().replace(" ", "_")}_$idx"),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Text(
-                                                    text = emojiOption.emoji,
-                                                    fontSize = 22.sp,
-                                                    lineHeight = 22.sp
-                                                )
-                                            }
-                                        }
                                     }
-                                }
-                            }
+                                } else null,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("custom_emoji_input")
+                            )
                         }
                     }
 
