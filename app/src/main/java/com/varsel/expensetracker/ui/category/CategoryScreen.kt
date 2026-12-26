@@ -33,6 +33,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import com.varsel.expensetracker.ui.components.keypad.NumericKeypadOutlinedTextField
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -1489,13 +1490,11 @@ private fun AddEditCategoryDialog(
                             }
                         }
 
-                        OutlinedTextField(
+                        NumericKeypadOutlinedTextField(
                             value = budgetText,
                             onValueChange = { budgetText = it },
                             label = { Text("Monthly Budget Limit (Optional)") },
                             placeholder = { Text("0.00") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            singleLine = true,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }

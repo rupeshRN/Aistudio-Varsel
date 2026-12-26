@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import com.varsel.expensetracker.ui.components.keypad.NumericKeypadBasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -461,7 +462,7 @@ fun AddTransactionBottomSheet(
                                 color = themeColor
                             )
                             Spacer(Modifier.width(10.dp))
-                            BasicTextField(
+                            NumericKeypadBasicTextField(
                                 value = amountText,
                                 onValueChange = { input ->
                                     if (input.isEmpty() || input.matches(Regex("^\\d*(\\.\\d{0,2})?$"))) {
@@ -474,8 +475,6 @@ fun AddTransactionBottomSheet(
                                     color = MaterialTheme.colorScheme.onSurface
                                 ),
                                 cursorBrush = SolidColor(themeColor),
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                singleLine = true,
                                 decorationBox = { innerTextField ->
                                     Box(
                                         modifier = Modifier.fillMaxWidth(),

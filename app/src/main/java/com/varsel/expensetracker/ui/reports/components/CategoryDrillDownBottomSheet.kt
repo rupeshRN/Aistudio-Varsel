@@ -50,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -248,7 +249,7 @@ fun CategoryDrillDownBottomSheet(
                                 val pctString = when {
                                     pct <= 0.0 -> "0%"
                                     pct >= 99.95 -> "100%"
-                                    pct < 1.0 -> String.format(Locale.getDefault(), "%.1f%%", pct)
+                                    pct < 1.0 -> String.format(LocalLocale.current.platformLocale, "%.1f%%", pct)
                                     pct % 1.0 == 0.0 -> "${pct.toInt()}%"
                                     else -> "${Math.round(pct)}%"
                                 }
@@ -357,7 +358,7 @@ fun CategoryDrillDownBottomSheet(
                         val pctString = when {
                             pct <= 0.0 -> "0%"
                             pct >= 99.95 -> "100%"
-                            pct < 1.0 -> String.format(Locale.getDefault(), "%.1f%%", pct)
+                            pct < 1.0 -> String.format(LocalLocale.current.platformLocale, "%.1f%%", pct)
                             pct % 1.0 == 0.0 -> "${pct.toInt()}%"
                             else -> "${Math.round(pct)}%"
                         }

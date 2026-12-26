@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import com.varsel.expensetracker.ui.components.keypad.NumericKeypadOutlinedTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
@@ -331,7 +332,7 @@ fun AddEditBudgetBottomSheet(
             Spacer(modifier = Modifier.height(14.dp))
 
             // Budget Amount Field
-            OutlinedTextField(
+            NumericKeypadOutlinedTextField(
                 value = amountText,
                 onValueChange = { input ->
                     if (input.isEmpty() || input.all { it.isDigit() || it == '.' }) {
@@ -343,8 +344,6 @@ fun AddEditBudgetBottomSheet(
                 label = { Text(if (isGoal) "Target Amount (₹)" else "Budget Limit (₹)") },
                 placeholder = { Text("0") },
                 prefix = { Text("₹ ", fontWeight = FontWeight.Bold) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("budget_amount_input"),

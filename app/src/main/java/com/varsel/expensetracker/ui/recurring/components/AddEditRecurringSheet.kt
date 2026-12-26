@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import com.varsel.expensetracker.ui.components.keypad.NumericKeypadOutlinedTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalance
@@ -391,7 +392,7 @@ fun AddEditRecurringSheet(
             )
 
             // Compact Amount Input (No big card as explicitly requested)
-            OutlinedTextField(
+            NumericKeypadOutlinedTextField(
                 value = amountText,
                 onValueChange = { newText ->
                     if (newText.isEmpty() || newText.matches(Regex("^\\d*\\.?\\d{0,2}$"))) {
@@ -435,11 +436,6 @@ fun AddEditRecurringSheet(
                 textStyle = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
-                ),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Decimal,
-                    imeAction = ImeAction.Next
                 ),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = themeColor,

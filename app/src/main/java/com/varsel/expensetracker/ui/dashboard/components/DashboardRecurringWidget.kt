@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -60,7 +61,7 @@ fun DashboardRecurringWidget(
     val displayItems = activeItems.take(3)
     val zoneId = ZoneId.systemDefault()
     val today = LocalDate.now(zoneId)
-    val dateFormatter = DateTimeFormatter.ofPattern("dd MMM", Locale.getDefault())
+    val dateFormatter = DateTimeFormatter.ofPattern("dd MMM", LocalLocale.current.platformLocale)
 
     Surface(
         modifier = modifier

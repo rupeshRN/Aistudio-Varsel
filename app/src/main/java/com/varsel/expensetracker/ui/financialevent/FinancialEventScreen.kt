@@ -26,6 +26,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import com.varsel.expensetracker.ui.components.keypad.NumericKeypadOutlinedTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -1485,7 +1486,7 @@ private fun TransactionPickerRow(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            OutlinedTextField(
+                            NumericKeypadOutlinedTextField(
                                 value = customAmountText,
                                 onValueChange = {
                                     customAmountText = it
@@ -1495,8 +1496,6 @@ private fun TransactionPickerRow(
                                     }
                                 },
                                 label = { Text("Allocate (₹)") },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                singleLine = true,
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(10.dp)
                             )
@@ -1631,15 +1630,13 @@ private fun EditItemAmountDialog(
                     }
                 }
 
-                OutlinedTextField(
+                NumericKeypadOutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
                     label = { Text("Allocated Amount (₹)") },
                     supportingText = {
                         Text("Max allowed: ₹%,.2f".format(item.totalTransactionAmount))
                     },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
                     isError = amountText.isNotBlank() && !isValid,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -1809,7 +1806,7 @@ private fun EditFinancialEventDialog(
                 }
 
                 // Expected Reimbursements from roommates (Optional)
-                OutlinedTextField(
+                NumericKeypadOutlinedTextField(
                     value = expectedText,
                     onValueChange = { input ->
                         if (input.isEmpty() || input.matches(Regex("^\\d*\\.?\\d{0,2}$"))) {
@@ -1843,8 +1840,6 @@ private fun EditFinancialEventDialog(
                         }
                         Text(help)
                     },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .fillMaxWidth()

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import com.varsel.expensetracker.ui.components.keypad.NumericKeypadOutlinedTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -545,7 +546,7 @@ private fun CreateReportGroupDialog(
                     }
                 }
 
-                OutlinedTextField(
+                NumericKeypadOutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
                     label = { Text("Allocated Amount (₹)") },
@@ -553,8 +554,6 @@ private fun CreateReportGroupDialog(
                         Text("Max available: ₹%,.2f".format(maxAmount))
                     },
                     isError = amountText.isNotBlank() && !isValidAmount,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
                     enabled = !isSaving,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -753,7 +752,7 @@ private fun AllocateExistingGroupDialog(
                     }
                 }
 
-                OutlinedTextField(
+                NumericKeypadOutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
                     label = { Text("Allocated Amount (₹)") },
@@ -761,8 +760,6 @@ private fun AllocateExistingGroupDialog(
                         Text("Max available: ₹%,.2f".format(maxAmount))
                     },
                     isError = amountText.isNotBlank() && !isValidAmount,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
                     enabled = !isSaving,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -905,7 +902,7 @@ private fun EditAllocationAmountDialog(
                     }
                 }
 
-                OutlinedTextField(
+                NumericKeypadOutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
                     label = { Text("Amount (₹)") },
@@ -913,8 +910,6 @@ private fun EditAllocationAmountDialog(
                         Text("Maximum allowed: ₹%,.2f".format(maxAmount))
                     },
                     isError = amountText.isNotBlank() && !isValidAmount,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
