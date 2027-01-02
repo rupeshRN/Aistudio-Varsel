@@ -9,6 +9,7 @@ import com.varsel.expensetracker.developer.DeveloperRepository
 import com.varsel.expensetracker.developer.ParserDiagnostics
 import com.varsel.expensetracker.developer.ParserDiagnosticsManager
 import com.varsel.expensetracker.domain.engine.AutoTransferReconciliationEngine
+import com.varsel.expensetracker.domain.engine.DuplicateDetectionMatcher
 import com.varsel.expensetracker.domain.engine.LoanPaymentMatcherEngine
 import com.varsel.expensetracker.domain.engine.RecurringMatcherEngine
 import com.varsel.expensetracker.domain.model.TransactionType
@@ -310,14 +311,23 @@ class ImportViewModel @Inject constructor(
                             fingerprints
                         )
 
-                val duplicateCount =
-                    result.transactions.count {
-                        val fingerprint =
-                            it.transactionFingerprint
+                val minTxDate = result.transactions.minOf { it.dateTimestamp } - 86_400_000L
+                val maxTxDate = result.transactions.maxOf { it.dateTimestamp } + 86_400_000L
+                val existingInRange =
+                    transactionRepository
+                        .getTransactionsInDateRange(
+                            minDate = minTxDate,
+                            maxDate = maxTxDate
+                        )
 
-                        fingerprint != null &&
-                            fingerprint in existingFingerprints
-                    }
+                val duplicateFlags =
+                    DuplicateDetectionMatcher.detectImportDuplicates(
+                        incoming = result.transactions,
+                        existing = existingInRange,
+                        existingFingerprints = existingFingerprints
+                    )
+
+                val duplicateCount = duplicateFlags.count { it }
 
                 // --------------------------------------------------
                 // Import summary
@@ -428,15 +438,9 @@ class ImportViewModel @Inject constructor(
                 val zoneId = ZoneId.systemDefault()
 
                 val selectableTransactions =
-                    result.transactions.map { transaction ->
+                    result.transactions.mapIndexed { index, transaction ->
 
-                        val isDuplicate =
-                            transaction
-                                .transactionFingerprint
-                                ?.let {
-                                    it in existingFingerprints
-                                }
-                                ?: false
+                        val isDuplicate = duplicateFlags[index]
 
                         val matchResult = if (!isDuplicate && activeRecurringItems.isNotEmpty()) {
                             recurringMatcherEngine.findBestMatch(transaction, activeRecurringItems)

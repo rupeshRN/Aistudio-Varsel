@@ -161,46 +161,80 @@ class DataQualityAuditEngine @Inject constructor(
     // --- Check 1: Exact Duplicates ---
     private fun checkExactDuplicates(transactions: List<TransactionEntity>): List<QualityIssue> {
         val issues = mutableListOf<QualityIssue>()
+        val matchedIds = mutableSetOf<Long>()
+
+        fun recordExactDuplicate(first: TransactionEntity, second: TransactionEntity, matchReason: String) {
+            val duplicateToFlag = if (second.id > first.id) second else first
+            val primary = if (duplicateToFlag.id == second.id) first else second
+            if (matchedIds.add(duplicateToFlag.id)) {
+                issues.add(
+                    QualityIssue(
+                        id = "exact_dup_${duplicateToFlag.id}",
+                        type = QualityCheckType.EXACT_DUPLICATE,
+                        category = QualityCategory.INTEGRITY,
+                        severity = QualitySeverity.ERROR,
+                        title = "Exact Duplicate Detected",
+                        description = "Duplicate of '${primary.description}' (${formatCurrency(duplicateToFlag.amount)}) on ${formatDate(duplicateToFlag.dateTimestamp)}.",
+                        details = "Matches transaction #${primary.id} with $matchReason.",
+                        entityId = duplicateToFlag.id,
+                        secondaryEntityId = primary.id,
+                        affectedAmount = duplicateToFlag.amount,
+                        dateTimestamp = duplicateToFlag.dateTimestamp,
+                        accountName = duplicateToFlag.bankName,
+                        actionType = QualityActionType.DELETE_DUPLICATE
+                    )
+                )
+            }
+        }
+
+        // Pass A: Exact transaction fingerprint matches (catches duplicates even if description was edited)
+        val byFingerprint = transactions
+            .filter { !it.transactionFingerprint.isNullOrBlank() }
+            .groupBy { it.transactionFingerprint!!.trim() }
+        for ((_, group) in byFingerprint) {
+            if (group.size <= 1) continue
+            for (i in group.indices) {
+                for (j in i + 1 until group.size) {
+                    val first = group[i]
+                    val second = group[j]
+                    if (!DuplicateDetectionMatcher.accountsCompatible(first.accountId, second.accountId)) continue
+                    if (DuplicateDetectionMatcher.refsConflict(first.referenceNumber, second.referenceNumber)) continue
+                    if (DuplicateDetectionMatcher.canonicalType(first.type) != DuplicateDetectionMatcher.canonicalType(second.type)) continue
+                    if (DuplicateDetectionMatcher.amountCents(first.amount) != DuplicateDetectionMatcher.amountCents(second.amount)) continue
+                    recordExactDuplicate(first, second, "identical import fingerprint, amount, and type")
+                }
+            }
+        }
+
+        // Pass B: Same calendar day, amount (cents), canonical type (catches manual vs import and legacy rows)
         val groups = transactions.groupBy {
-            "${it.accountId ?: ""}_${dayKey(it.dateTimestamp)}_${it.amount}_${it.type.uppercase()}"
+            "${dayKey(it.dateTimestamp)}_${DuplicateDetectionMatcher.amountCents(it.amount)}_${DuplicateDetectionMatcher.canonicalType(it.type)}"
         }
 
         for ((_, group) in groups) {
-            if (group.size > 1) {
-                val matchedIds = mutableSetOf<Long>()
-                for (i in group.indices) {
-                    for (j in i + 1 until group.size) {
-                        val first = group[i]
-                        val second = group[j]
-                        val sameRef = !first.referenceNumber.isNullOrBlank() &&
-                            first.referenceNumber.equals(second.referenceNumber, ignoreCase = true)
-                        val sameDesc = normalizeText(first.description) == normalizeText(second.description)
+            if (group.size <= 1) continue
+            for (i in group.indices) {
+                for (j in i + 1 until group.size) {
+                    val first = group[i]
+                    val second = group[j]
+                    if (!DuplicateDetectionMatcher.accountsCompatible(first.accountId, second.accountId)) continue
+                    if (DuplicateDetectionMatcher.refsConflict(first.referenceNumber, second.referenceNumber)) continue
 
-                        if (sameRef || sameDesc) {
-                            val duplicateToFlag = if (second.id > first.id) second else first
-                            val primary = if (duplicateToFlag.id == second.id) first else second
+                    val ref1 = DuplicateDetectionMatcher.normalizeRef(first.referenceNumber)
+                    val ref2 = DuplicateDetectionMatcher.normalizeRef(second.referenceNumber)
+                    val sameRef = ref1.isNotEmpty() && ref1 == ref2
 
-                            if (duplicateToFlag.id !in matchedIds) {
-                                matchedIds.add(duplicateToFlag.id)
-                                issues.add(
-                                    QualityIssue(
-                                        id = "exact_dup_${duplicateToFlag.id}",
-                                        type = QualityCheckType.EXACT_DUPLICATE,
-                                        category = QualityCategory.INTEGRITY,
-                                        severity = QualitySeverity.ERROR,
-                                        title = "Exact Duplicate Detected",
-                                        description = "Duplicate of '${primary.description}' (${formatCurrency(duplicateToFlag.amount)}) on ${formatDate(duplicateToFlag.dateTimestamp)}.",
-                                        details = "Matches transaction #${primary.id} with identical account, date, amount, and reference/description.",
-                                        entityId = duplicateToFlag.id,
-                                        secondaryEntityId = primary.id,
-                                        affectedAmount = duplicateToFlag.amount,
-                                        dateTimestamp = duplicateToFlag.dateTimestamp,
-                                        accountName = duplicateToFlag.bankName,
-                                        actionType = QualityActionType.DELETE_DUPLICATE
-                                    )
-                                )
-                            }
-                        }
+                    val raw1 = normalizeText(first.rawDescription.orEmpty())
+                    val raw2 = normalizeText(second.rawDescription.orEmpty())
+                    val bothHaveRaw = raw1.isNotEmpty() && raw2.isNotEmpty()
+                    val sameRawDesc = bothHaveRaw && raw1 == raw2
+
+                    val desc1 = normalizeText(first.description)
+                    val desc2 = normalizeText(second.description)
+                    val sameDesc = desc1.isNotEmpty() && desc1 == desc2 && (!bothHaveRaw || sameRawDesc)
+
+                    if (sameRef || sameRawDesc || sameDesc) {
+                        recordExactDuplicate(first, second, "identical date, amount, and reference/description")
                     }
                 }
             }
@@ -215,54 +249,55 @@ class DataQualityAuditEngine @Inject constructor(
     ): List<QualityIssue> {
         val exactDupIds = alreadyFlagged.mapNotNull { it.entityId }.toSet()
         val issues = mutableListOf<QualityIssue>()
+        val seenIssueIds = HashSet<String>()
         val oneDayMs = 24 * 60 * 60 * 1000L
 
-        val groups = transactions.groupBy { "${it.accountId ?: ""}_${it.amount}_${it.type.uppercase()}" }
+        val groups = transactions
+            .filter { it.id !in exactDupIds }
+            .groupBy {
+                "${DuplicateDetectionMatcher.amountCents(it.amount)}_${DuplicateDetectionMatcher.canonicalType(it.type)}"
+            }
 
-        for ((_, group) in groups) {
-            if (group.size > 1) {
-                for (i in group.indices) {
-                    for (j in i + 1 until group.size) {
-                        val first = group[i]
-                        val second = group[j]
+        for ((_, rawGroup) in groups) {
+            if (rawGroup.size <= 1) continue
+            val group = rawGroup.sortedBy { it.dateTimestamp }
+            for (i in group.indices) {
+                val first = group[i]
+                for (j in i + 1 until group.size) {
+                    val second = group[j]
+                    val timeDiff = second.dateTimestamp - first.dateTimestamp
+                    if (timeDiff > oneDayMs) break
 
-                        if (first.id in exactDupIds || second.id in exactDupIds) continue
+                    if (!DuplicateDetectionMatcher.accountsCompatible(first.accountId, second.accountId)) continue
+                    if (DuplicateDetectionMatcher.refsConflict(first.referenceNumber, second.referenceNumber)) continue
 
-                        val timeDiff = abs(first.dateTimestamp - second.dateTimestamp)
-                        if (timeDiff <= oneDayMs) {
-                            val desc1 = normalizeText(first.description)
-                            val desc2 = normalizeText(second.description)
-                            val isSimilar = desc1.isNotEmpty() && desc2.isNotEmpty() && (
-                                (desc1.length >= 5 && desc2.length >= 5 && desc1.take(6) == desc2.take(6)) ||
-                                    desc1.contains(desc2) ||
-                                    desc2.contains(desc1)
+                    val isSimilar =
+                        DuplicateDetectionMatcher.areDescriptionsSimilar(first.description, second.description) ||
+                            DuplicateDetectionMatcher.areDescriptionsSimilar(first.rawDescription, second.rawDescription)
+
+                    if (isSimilar) {
+                        val toFlag = if (second.id > first.id) second else first
+                        val primary = if (toFlag.id == second.id) first else second
+                        val issueId = "pos_dup_${toFlag.id}"
+
+                        if (seenIssueIds.add(issueId)) {
+                            issues.add(
+                                QualityIssue(
+                                    id = issueId,
+                                    type = QualityCheckType.POSSIBLE_DUPLICATE,
+                                    category = QualityCategory.INTEGRITY,
+                                    severity = QualitySeverity.WARNING,
+                                    title = "Possible Duplicate Transaction",
+                                    description = "'${toFlag.description}' (${formatCurrency(toFlag.amount)}) looks similar to #${primary.id} within 24 hours.",
+                                    details = "May occur when a manual entry overlaps with an imported bank statement.",
+                                    entityId = toFlag.id,
+                                    secondaryEntityId = primary.id,
+                                    affectedAmount = toFlag.amount,
+                                    dateTimestamp = toFlag.dateTimestamp,
+                                    accountName = toFlag.bankName,
+                                    actionType = QualityActionType.DELETE_DUPLICATE
                                 )
-
-                            if (isSimilar) {
-                                val toFlag = if (second.id > first.id) second else first
-                                val primary = if (toFlag.id == second.id) first else second
-                                val issueId = "pos_dup_${toFlag.id}"
-
-                                if (issues.none { it.id == issueId }) {
-                                    issues.add(
-                                        QualityIssue(
-                                            id = issueId,
-                                            type = QualityCheckType.POSSIBLE_DUPLICATE,
-                                            category = QualityCategory.INTEGRITY,
-                                            severity = QualitySeverity.WARNING,
-                                            title = "Possible Duplicate Transaction",
-                                            description = "'${toFlag.description}' (${formatCurrency(toFlag.amount)}) looks similar to #${primary.id} within 24 hours.",
-                                            details = "May occur when a manual entry overlaps with an imported bank statement.",
-                                            entityId = toFlag.id,
-                                            secondaryEntityId = primary.id,
-                                            affectedAmount = toFlag.amount,
-                                            dateTimestamp = toFlag.dateTimestamp,
-                                            accountName = toFlag.bankName,
-                                            actionType = QualityActionType.DELETE_DUPLICATE
-                                        )
-                                    )
-                                }
-                            }
+                            )
                         }
                     }
                 }
@@ -1067,12 +1102,11 @@ class DataQualityAuditEngine @Inject constructor(
     }
 
     private fun dayKey(timestamp: Long): String {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        return sdf.format(timestamp)
+        return DuplicateDetectionMatcher.dayKey(timestamp)
     }
 
     private fun normalizeText(text: String): String {
-        return text.lowercase().replace(Regex("[^a-z0-9]"), "").trim()
+        return DuplicateDetectionMatcher.normalizeText(text)
     }
 
     private fun formatDate(timestamp: Long): String {

@@ -38,6 +38,7 @@ class ReportsViewModelSavedStateTest {
         override suspend fun deleteTransaction(transaction: Transaction) {}
         override suspend fun getTransactionById(id: Long): Transaction? = null
         override suspend fun findExistingFingerprints(fingerprints: List<String>): Set<String> = emptySet()
+        override suspend fun getTransactionsInDateRange(minDate: Long, maxDate: Long): List<Transaction> = emptyList()
         override suspend fun linkTransactions(transactionIds: List<Long>, transactionLinkId: String) {}
         override suspend fun unlinkTransaction(transactionId: Long) {}
         override suspend fun linkTransfer(transferOutTransactionId: Long, transferInTransactionId: Long): com.varsel.expensetracker.domain.repository.TransferLinkResult =

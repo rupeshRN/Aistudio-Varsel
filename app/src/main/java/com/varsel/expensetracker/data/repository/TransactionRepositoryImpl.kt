@@ -159,11 +159,22 @@ class TransactionRepositoryImpl @Inject constructor(
             return emptySet()
         }
 
-        return transactionDao
-            .findExistingFingerprints(
-                fingerprints
-            )
+        return fingerprints
+            .distinct()
+            .chunked(500)
+            .flatMap { chunk ->
+                transactionDao.findExistingFingerprints(chunk)
+            }
             .toSet()
+    }
+
+    override suspend fun getTransactionsInDateRange(
+        minDate: Long,
+        maxDate: Long
+    ): List<Transaction> {
+        return transactionDao
+            .getTransactionsInDateRange(minDate, maxDate)
+            .map { it.toDomain() }
     }
 
     //--------------------------------------------------

@@ -39,6 +39,11 @@ interface TransactionRepository {
         fingerprints: List<String>
     ): Set<String>
 
+    suspend fun getTransactionsInDateRange(
+        minDate: Long,
+        maxDate: Long
+    ): List<Transaction>
+
     //--------------------------------------------------
     // Financial Event
     //--------------------------------------------------

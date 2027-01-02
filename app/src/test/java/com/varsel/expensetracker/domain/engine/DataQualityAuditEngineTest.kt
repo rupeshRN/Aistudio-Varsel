@@ -45,6 +45,7 @@ class DataQualityAuditEngineTest {
                 override suspend fun deleteTransaction(transaction: TransactionEntity) {}
                 override suspend fun getTransactionById(id: Long): TransactionEntity? = null
                 override suspend fun findExistingFingerprints(fingerprints: List<String>): List<String> = emptyList()
+                override suspend fun getTransactionsInDateRange(minDate: Long, maxDate: Long): List<TransactionEntity> = emptyList()
                 override suspend fun linkTransactions(transactionIds: List<Long>, transactionLinkId: String) {}
                 override suspend fun linkTransferTransactions(transferOutTransactionId: Long, transferInTransactionId: Long, transferLinkId: String) {}
                 override suspend fun unlinkTransfer(transactionId: Long) {}
@@ -236,6 +237,74 @@ class DataQualityAuditEngineTest {
 
         assertTrue(report.issues.any { it.type == QualityCheckType.EXACT_DUPLICATE && it.entityId == 2L })
         assertTrue(report.issues.any { it.type == QualityCheckType.POSSIBLE_DUPLICATE && it.entityId == 4L })
+    }
+
+    @Test
+    fun `distinct references on same day amount and description are not flagged as duplicates`() {
+        val txs = listOf(
+            TransactionEntity(
+                id = 1L, amount = 100.0, type = "EXPENSE", description = "Swiggy",
+                category = "Dining & Food", dateTimestamp = now - 2 * dayMs,
+                referenceNumber = "UTR111111", accountId = "acc_1"
+            ),
+            TransactionEntity(
+                id = 2L, amount = 100.0, type = "EXPENSE", description = "Swiggy",
+                category = "Dining & Food", dateTimestamp = now - 2 * dayMs,
+                referenceNumber = "UTR222222", accountId = "acc_1"
+            )
+        )
+
+        val report = engine.auditWithData(
+            transactions = txs,
+            snapshots = emptyList(),
+            recurringItems = emptyList(),
+            loanAccounts = emptyList(),
+            budgets = emptyList(),
+            allocations = emptyList(),
+            currentTimeMillis = now
+        )
+
+        assertFalse(report.issues.any { it.type == QualityCheckType.EXACT_DUPLICATE })
+        assertFalse(report.issues.any { it.type == QualityCheckType.POSSIBLE_DUPLICATE })
+    }
+
+    @Test
+    fun `detects exact duplicates across DEBIT vs EXPENSE, manual vs imported, and matching fingerprint`() {
+        val txs = listOf(
+            // DEBIT (recurring) vs EXPENSE (imported) on same day
+            TransactionEntity(
+                id = 10L, amount = 999.0, type = "DEBIT", description = "Netflix",
+                category = "Subscriptions", dateTimestamp = now - 3 * dayMs, accountId = null
+            ),
+            TransactionEntity(
+                id = 11L, amount = 999.0, type = "EXPENSE", description = "Netflix",
+                category = "Subscriptions", dateTimestamp = now - 3 * dayMs, accountId = "acc_1"
+            ),
+            // Same transactionFingerprint even after description edit
+            TransactionEntity(
+                id = 20L, amount = 1500.0, type = "EXPENSE", description = "Original Name",
+                category = "Shopping", dateTimestamp = now - 4 * dayMs,
+                accountId = "acc_1", transactionFingerprint = "shared_fp_20"
+            ),
+            TransactionEntity(
+                id = 21L, amount = 1500.0, type = "EXPENSE", description = "Renamed By User",
+                category = "Shopping", dateTimestamp = now - 4 * dayMs + 5000L,
+                accountId = "acc_1", transactionFingerprint = "shared_fp_20"
+            )
+        )
+
+        val report = engine.auditWithData(
+            transactions = txs,
+            snapshots = emptyList(),
+            recurringItems = emptyList(),
+            loanAccounts = emptyList(),
+            budgets = emptyList(),
+            allocations = emptyList(),
+            currentTimeMillis = now
+        )
+
+        assertTrue(report.issues.any { it.type == QualityCheckType.EXACT_DUPLICATE && it.entityId == 11L })
+        assertTrue(report.issues.any { it.type == QualityCheckType.EXACT_DUPLICATE && it.entityId == 21L })
     }
 
     @Test

@@ -34,6 +34,7 @@ class AutoTransferReconciliationEngineTest {
         override suspend fun getUnlinkedReimbursements(currentTransactionId: Long): List<TransactionEntity> = emptyList()
         override suspend fun updateTransactions(transactions: List<TransactionEntity>) {}
         override suspend fun findExistingFingerprints(fingerprints: List<String>): List<String> = emptyList()
+        override suspend fun getTransactionsInDateRange(minDate: Long, maxDate: Long): List<TransactionEntity> = emptyList()
         override suspend fun getTransactionsSince(excludeId: Long, sinceTimestamp: Long): List<TransactionEntity> = emptyList()
         override suspend fun findUnlinkedTransferCandidates(type: String, amount: Double, minDate: Long, maxDate: Long): List<TransactionEntity> = emptyList()
         override suspend fun findUnlinkedTransferCandidatesByReference(type: String, referenceNumber: String): List<TransactionEntity> = emptyList()

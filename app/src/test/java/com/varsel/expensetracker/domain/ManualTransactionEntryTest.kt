@@ -61,6 +61,9 @@ class ManualTransactionEntryTest {
 
         override suspend fun findExistingFingerprints(fingerprints: List<String>): Set<String> = emptySet()
 
+        override suspend fun getTransactionsInDateRange(minDate: Long, maxDate: Long): List<Transaction> =
+            transactions.filter { it.dateTimestamp in minDate..maxDate }
+
         override suspend fun linkTransactions(transactionIds: List<Long>, transactionLinkId: String) {}
 
         override suspend fun unlinkTransaction(transactionId: Long) {}

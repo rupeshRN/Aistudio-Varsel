@@ -1,5 +1,6 @@
 package com.varsel.expensetracker.parser
 
+import com.varsel.expensetracker.domain.engine.DuplicateDetectionMatcher
 import com.varsel.expensetracker.domain.model.Transaction
 import java.security.MessageDigest
 import java.util.Locale
@@ -9,33 +10,33 @@ class TransactionFingerprintGenerator @Inject constructor() {
 
     fun generate(transaction: Transaction): String {
 
-        val reference = transaction.referenceNumber
-            ?.trim()
-            ?.uppercase(Locale.ENGLISH)
+        val reference = DuplicateDetectionMatcher.normalizeRef(transaction.referenceNumber)
+        val dayKey = DuplicateDetectionMatcher.dayKey(transaction.dateTimestamp)
+        val canonicalType = DuplicateDetectionMatcher.canonicalType(transaction.type.name)
 
         val normalizedDescription =
             normalizeDescription(transaction.description)
 
         val identitySource =
-            if (!reference.isNullOrBlank()) {
+            if (reference.isNotEmpty()) {
                 buildString {
                     append("REF=")
                     append(reference)
                     append("|DATE=")
-                    append(transaction.dateTimestamp)
+                    append(dayKey)
                     append("|AMOUNT=")
                     append(formatAmount(transaction.amount))
                     append("|TYPE=")
-                    append(transaction.type.name)
+                    append(canonicalType)
                 }
             } else {
                 buildString {
                     append("DATE=")
-                    append(transaction.dateTimestamp)
+                    append(dayKey)
                     append("|AMOUNT=")
                     append(formatAmount(transaction.amount))
                     append("|TYPE=")
-                    append(transaction.type.name)
+                    append(canonicalType)
                     append("|DESC=")
                     append(normalizedDescription)
                 }
@@ -78,7 +79,7 @@ class TransactionFingerprintGenerator @Inject constructor() {
             )
 
         return hash.joinToString("") {
-            "%02x".format(it)
+            "%02x".format(Locale.ROOT, it)
         }
     }
 }

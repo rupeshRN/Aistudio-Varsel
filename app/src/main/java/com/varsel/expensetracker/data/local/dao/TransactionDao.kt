@@ -131,6 +131,19 @@ interface TransactionDao {
     ):
         List<String>
 
+    @Query(
+        """
+        SELECT *
+        FROM transactions
+        WHERE dateTimestamp BETWEEN :minDate AND :maxDate
+        ORDER BY dateTimestamp DESC
+        """
+    )
+    suspend fun getTransactionsInDateRange(
+        minDate: Long,
+        maxDate: Long
+    ): List<TransactionEntity>
+
     //--------------------------------------------------
     // Financial Event linking
     //
